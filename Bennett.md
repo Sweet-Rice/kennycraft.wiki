@@ -272,8 +272,7 @@ The DMEM region in kc.ld is 0x5F00, about 23.75 KB. The 1/x table takes 4 KB, th
 
 ### Checklist
 
-- [ ] Bennett · arena.h and arena.c in the repo, both builds compile
-- [ ] Bennett · -DKC\_CHIP in the chip build only
+**Done:** arena.h and arena.c in the repo with both builds compiling, -DKC\_CHIP in the chip build only, and the mesher's scratch buffers on arena\_alloc().
+
 - [ ] Bennett · simulator halts on jump-to-self and prints the PC
-- [ ] Kennedy · scratch buffers moved from locals to arena\_alloc()
 - [ ] Kennedy · arena\_high\_water() printed once per second on the laptop build

@@ -128,10 +128,9 @@ void     window_origin(int corner_x, int corner_z);   /* multiples of 16 */
 
 ### Assets
 
-- [ ] 16 types × 3 faces of 16×16 textures, 4-bit indexed
-- [ ] 256-entry palette (texel × shade × fog)
-- [ ] 1/x table generator
-- [ ] Crosshair, hotbar, controls card for the table
+**Done:** textures for 16 types × 3 faces at 16×16, the 256-entry palette (texel × shade × fog) and the 1/x table (`tools/gen_assets.py`), plus the crosshair and hotbar (`src/game.c`).
+
+- [ ] Controls card for the table
 
 ### Testing ladder
 

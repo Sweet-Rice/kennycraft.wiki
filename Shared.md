@@ -106,13 +106,10 @@ So nobody has to diff it by hand.
 
 | # | Question | Owner | Needed by | Answer |
 | --- | --- | --- | --- | --- |
-| Q1 | Can we build on Tai's existing RV32I core? Email hello@hackutd.co or ask on Discord. If yes, make the repo public and credit it in the README. | Tai | Fri noon | Yes. Use it and credit it in the README as "inspired by" (D11). |
-| Q2 | Is the Pmod VGA arriving by Saturday? If not, build the resistor-ladder VGA. | Tai | Fri evening |  |
-| Q3 | Who owns VTRACE RTL? With the bootloader and driver gone, Bennett's column is the toolchain, simulator and Verilator harness (D9), plus the VTRACE testbench. Options for the RTL are Tai after Stage 1, or cut it to stretch. | All | Fri night | Tai. The VTRACE agent writes the RTL and testbench, Tai integrates (D10, D12). |
-| Q4 | Who writes the instruction simulator? Kennedy needs it first to run the kernel. Proposed · Bennett (D9). | All | Fri night | Bennett (D9). |
 | Q5 | Clocks. Proposal is 50 MHz core, 25 MHz pixel. Does the HDMI converter accept 25.0 MHz for 640×480? | Tai | Fri night |  |
-| Q6 | Divergence v1. Skip-on-empty jumps in DIF/DELSE, or plain predication only? | Tai + Bennett | Fri night | Skip-on-empty jumps, specified in Tai\_2 section 2 (D13). |
 | Q7 | Are all three of us accepted and RSVP'd in Harp? | Kennedy | Fri noon |  |
+
+**Answered.** Q1 · yes, build on Tai's existing RV32I core and credit it in the README as "inspired by" (D11). Q2 · the Pmod VGA arrived, on JA + JB, confirmed on the board. Q3 · Tai owns VTRACE RTL (D10, D12). Q4 · Bennett writes the simulator (D9). Q6 · skip-on-empty jumps (D13).
 
 ### Change requests to frozen interfaces
 
@@ -147,32 +144,24 @@ Sorted by when they're needed. If a row is late, the people in the Unblocks colu
 
 | Deliverable | From | Unblocks | Needed by |
 | --- | --- | --- | --- |
-| Interfaces v1.0 (opcodes, memory map, MMIO, key byte, VTRACE ports) | All | Everything below | Fri night |
 | Top module ports | Tai | Bennett's Verilator harness | Hour 1 |
 | GCC, kc.ld, crt0, ELF-to-hex script, make board | Bennett | The first kernel frame on the board | Hour 2 |
-| Plain C renderer building for the chip | Kennedy | The first kernel frame on the board | Hour 2 |
-| Game loop building for the chip | Kennedy | The game on the board at hour 5 | Hour 4 |
-| Textures, palette and 1/x table as hex files | Kennedy | Tai's BRAM initialization | Hour 4 |
 | Chunk engine, DDR3 and chunk registers in the simulator | Bennett | Kennedy's chunk manager on the simulator | Hour 4 |
-| DDR3 chunk store calibrated and passing its board test | Tai (DDR3 agent, P2b) | Chunk manager on the chip | Hour 5 (cut at hour 6) |
 | Simulator with every custom instruction | Bennett | Tai's Stage 1 ladder. Kennedy's 8-lane kernel. | Hour 5 |
-| VTRACE port list confirmed | Tai | The VTRACE agent | Fri night (Interfaces v1.0) |
-| C reference for one ray | Kennedy | The VTRACE agent's testbench | Hour 6 |
 | make vl and tracediff.py | Bennett | Debugging Stage 1 without the board | Hour 6 |
 | Stage 1 green on the board | Tai | VTRACE integration. The pipelining agent. | Hour 10 |
 | VTRACE in the simulator | Bennett | Kennedy's VTRACE kernel | Hour 11 |
 | Pipelined core matching the multi-cycle trace | Pipelining agent and Bennett | Tai's integration | Hour 14 |
 
+**Delivered.** Interfaces v1.0 with the VTRACE port list (Tai), the DDR3 chunk store passing its board test (P2b), and from PR #3 (Kennedy) the plain C renderer and game loop building for the chip, the textures, palette and 1/x table as hex files, and the C reference for one ray.
+
 ### Still open
 
 - **AI-written code.** HackUTD's rule on it, since two agents are on the critical path.
-- **Build time.** Time a Vivado build of the existing core with a VGA test pattern on the laptop we're bringing.
-
-* **DDR3 calibration.** Untested on our board. If it isn't passing by hour 6, chunks come from procedural generation (D14).
 
 ## Interfaces
 
-**Status · Draft v0.1, becomes Frozen v1.0 Friday night.** Changes after the freeze go through the Decisions section (Shared tab). The exact encodings and masking rules are in Tai\_2 sections 1 and 2, which are part of v1.0 (D13).
+**Status · Frozen v1.0.** Changes after the freeze go through the Decisions section (Shared tab). The exact encodings and masking rules are in Tai\_2 sections 1 and 2, which are part of v1.0 (D13).
 
 ### Execution model
 
@@ -440,41 +429,6 @@ Each is a tiny program with a known answer stored to data memory, run on the sim
 **Checkpoints.** Toolchain and the first kernel frame by hour 3. Game on the chip and custom instructions in the simulator by hour 5. SIMD frame on the board by hour 10. VTRACE by hour 12. Pipelined core by about hour 15. Freeze at hour 21.
 
 If there's no SIMD frame at hour 10, demo the one-lane game and keep fixing SIMD behind it. Take one staggered nap each, ideally during long Vivado builds.
-
-### Before Saturday
-
-**Rules**
-
-- [x] Q1 answered
-- [ ] Q7 answered
-
-**Buy**
-
-- [ ] Digilent Pmod VGA
-- [ ] VGA-to-HDMI converter (USB-powered, accepts 640×480 at 60 Hz) plus cable
-- [ ] Multi-port USB charger or powered hub
-- [ ] Backup VGA breakout and resistors
-- [ ] Optional PS/2 keyboard and PS/2 Pmod
-
-**Install and test**
-
-- [ ] Vivado + Arty board files, Verilator, RISC-V GCC, SDL3, Python + pyserial
-- [ ] Display chain shows the existing output on the portable monitor
-- [ ] Arty USB-UART works at 1 Mbaud
-- [ ] updatemem patches new memory contents into a bitstream of the existing core (Tai and Bennett)
-- [ ] Verilator builds the existing core and runs one test program (Bennett)
-
-**Agree Friday night, then freeze**
-
-- [ ] Interfaces section (Shared tab) v1.0
-- [ ] D1–D13 acked
-- [ ] Q2 and Q5 answered
-
-**Read (no code)**
-
-- [ ] HackMIT GPU writeup (all three)
-- [ ] Amanatides & Woo, "A Fast Voxel Traversal Algorithm for Ray Tracing" (Tai and Kennedy)
-- [ ] RISC-V unprivileged spec, RV32I, Zmmul and the custom opcode space (Bennett)
 
 ### Risks and fallbacks
 

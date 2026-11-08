@@ -4,7 +4,7 @@ An 8-lane SIMD GPU grown from Tai's multi-cycle RV32I core, running a voxel Mine
 
 | Page | Owner | What's in it |
 | --- | --- | --- |
-| [[Shared]] | All | Overview, decisions D1–D15, stages, interfaces (memory map, MMIO, chunks), verification, schedule and risks |
+| [[Shared]] | All | Overview, decisions D1–D17, stages, interfaces (memory map, MMIO, chunks), verification, schedule and risks |
 | [[Tai]] | Tai | CPU core, GPU core, VTRACE, memory and display, DDR3 chunk store |
 | [[Tai_2]] | Tai | ISA v1.0, masking semantics v1.0, agent prompts P0–P10 |
 | [[Kenny]] | Kennedy | Engine, tile rendering kernel, game loop, chunk API, pitch |

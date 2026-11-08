@@ -36,7 +36,7 @@ GPU/CPU hardware. Owner · Tai.
 
 ## CPU Core
 
-**Owner · Tai · Status · Exists (multi-cycle RV32I), needs Stage 0 additions**
+**Owner · Tai · Status · Exists (multi-cycle RV32I), Stage 0 additions merged (P2)**
 
 This is the Stage 0 baseline and the control path the GPU inherits. Per D7, it is the same RTL as the GPU with `LANES = 1`.
 
@@ -44,9 +44,9 @@ This is the Stage 0 baseline and the control path the GPU inherits. Per D7, it i
 
 Multi-cycle RV32I with an FSM-driven datapath, verified across the base ISA.
 
-- Tai · link the repo here, credited in the README as "inspired by" (D11)
+- Source: [RISC-V-Core-progression](https://github.com/Sweet-Rice/RISC-V-Core-progression), credited in the README as "inspired by" (D11)
 - Tai · fill in test count, LUTs, Fmax from the last build
-- Tai · confirm LB/LBU/LH/LHU/SB/SH work (the world, textures and framebuffer are all byte-addressed)
+- LB/LBU/LH/LHU/SB/SH verified on the byte-addressed regions (`t_mmio`)
 
 ### State machine
 
@@ -71,15 +71,8 @@ Planning numbers. Tai replaces them with the real ones, and we re-measure with t
 
 ### Stage 0 additions
 
-- [ ] **Zmmul.** MUL, MULH, MULHSU, MULHU on DSP48E1 slices (about 4 per 32×32 multiplier). Register the output, so MUL takes one extra EXECUTE cycle.
-- [ ] DIV/DIVU/REM/REMU decode as illegal (raises ERR.ILLEGAL). The compiler never emits them with `rv32i_zmmul`.
-- [ ] **Address decoder** on address bits 31:28, per the memory map.
-- [ ] **Instruction memory** as BRAM initialized with $readmemh from kc\_imem.hex. Data memory gets kc\_dmem.hex the same way (.rodata and .data, including the 1/x table).
-- [ ] **Reset vector** 0x0000\_0000, straight into \_start.
-- [ ] **UART** at 1 Mbaud. 50 MHz gives exactly 50 clocks per bit. Add a 16-byte RX FIFO so key presses aren't dropped while a frame renders.
-- [ ] **MMIO block** with the registers from the Interfaces section (Shared tab).
-- [ ] **Error halt.** An illegal instruction or misaligned access (Tai\_2 section 1) sets ERR.ILLEGAL, latches ERR\_PC, stops the FSM and lights an LED.
-- [ ] **CYCLES counter**, free-running.
+**Done (P2):** Zmmul on DSP48E1 (MUL takes a second EXECUTE cycle), DIV/REM illegal, address decoder on bits 31:28, imem and dmem from kc\_imem.hex and kc\_dmem.hex, reset vector 0x0000\_0000, 1 Mbaud UART with a 16-byte RX FIFO, MMIO, error halt with ERR\_PC and the error LED, free-running CYCLES. RTL in `rtl/soc/` and `rtl/core/`, tests in `tb/core/`.
+
 - [ ] Fast rebuild. Run write\_mem\_info once on the implemented design so updatemem can patch new kc\_imem.hex and kc\_dmem.hex into the last bitstream in seconds (Toolchain section (Bennett tab)).
 
 ### Clocking
@@ -410,14 +403,14 @@ Sync pulses are active low. The nominal pixel clock is 25.175 MHz. 25.0 MHz work
 
 ### Display chain
 
-Arty → Pmod VGA (uses two adjacent Pmod headers, double check the pinout) → VGA-to-HDMI converter → portable monitor.
+Arty → Pmod VGA (JA + JB, confirmed on the board in `arty.xdc`) → VGA-to-HDMI converter → portable monitor.
 
-- [ ] Test the full chain with the existing VGA output before Saturday.
+- [ ] Test the full chain with the existing VGA output.
 - [ ] Backup. VGA breakout plus resistor ladder on Pmod headers.
 
 ## DDR3 Chunk Store
 
-**Owner · Tai, built by the DDR3 agent (P2b) · Status · Draft · Stage 0 (D14)**
+**Owner · Tai, built by the DDR3 agent (P2b) · Status · Passes on the board standalone, not yet in top (P3) · Stage 0 (D14)**
 
 DDR3 holds the whole 4,096 × 32 × 4,096 world as 65,536 chunks of 4 KB. The renderer never reads it. A chunk engine copies whole chunks between DDR3 and the 4 × 4-chunk BRAM window, which VTRACE traces exactly as before. Formats and registers are in Interfaces, Chunks (Shared tab).
 
@@ -442,8 +435,8 @@ One chunk LOAD is limited by BRAM writes at 4 bits per port per cycle. 8,192 blo
 
 ### Gate
 
-- [ ] Standalone DDR3 test design calibrates and passes on the board
-- [ ] chunk\_engine with ddr\_model passes t\_chunk\_roundtrip, t\_slot\_valid and t\_ring in Verilator
+**Done:** the standalone `ddr_test` passes on the board (one LOAD takes 164.6 µs), and t\_chunk\_roundtrip, t\_slot\_valid and t\_ring pass in Verilator.
+
 - [ ] Merged into top by hour 5
 
 If the standalone test isn't passing by hour 6, cut it (D14). The chunk manager then generates chunks procedurally through the same API, and the game doesn't notice.
